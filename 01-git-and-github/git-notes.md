@@ -104,3 +104,107 @@ Git does not enforce predefined branch types. Teams use different branch naming 
   - _Chore Branch_ : maintenance tasks such as dependency upgrades (e.g., `chore/update-spring-boot-version`, `chore/upgrade-terraform-modules`)
 
 - **Atomic development in Git** is a workflow practice centered on making atomic commits—small, self-contained commits that each represent a single, complete, and logical change. Instead of bundling a bug fix, a new feature, and formatting tweaks into one massive commit, each change gets its own dedicated commit that leaves the codebase in a working, passing state.
+
+#### Git Merge Conflicts
+
+A merge conflict happens when two branches change the same part of a file. Git can't decide which change to keep, so you have to choose. You must resolve the conflict before you can finish the merge.
+
+**Why Merge Conflicts Occur** :- Merge conflicts usually happen when you merge branches that changed the same lines in a file. This is common in collaborative projects or when working on long-lived branches. Git pauses the merge process and asks you to manually decide which changes to keep before completing the commit.
+
+- Git is smart enough to merge changes on different lines or in different files automatically. A conflict happens only when Git lacks the context to safely choose between two versions :
+  - _Same-line edits_ : Two developers modify the exact same line (or adjacent lines) in a file on different branches and try to merge them.
+  - _Delete vs. Modify_ : One branch deletes or renames a file while another branch modifies that same file.
+  - _Binary file changes_ : Two branches modify the same binary file (such as an image, PDF, or compiled asset), which Git cannot inspect line-by-line.
+
+**How to Resolve a Merge Conflict** :-
+
+1. Identify the Conflicted Files : Run `git status` in your terminal. Git will list the files with conflicts under a section labeled Unmerged paths (e.g., `both modified: index.html`).
+2. Open the File and Inspect the Markers : Open the conflicted file in your code editor. Git inserts special conflict markers around the competing code.
+3. Edit the Code : Decide how the final code should look. You can -> `Keep only your current changes (HEAD).` OR `Keep only the incoming changes (feature-branch).` OR `Combine both changes into a new version.`
+4. Stage and Commit the Resolution : Once you have fixed all conflicted files and saved them, stage the files with `git add <filename>` and then complete the merge with `git commit`. Git will automatically generate a default merge commit message; simply save and close the editor to finish.
+
+---
+
+#### Undoing changes in Git
+
+1. _**git reset**_ : To undo changes in Git, git reset moves your current branch pointer (HEAD) backward to a specific commit, optionally updating your staging area and working directory depending on the flag you choose.
+
+- **Git Reset --mixed (default)** : `git reset --mixed <commit>` (or just `git reset <commit>`) moves HEAD to the specified commit and unstages any changes, but keeps them in your working directory. This is the default option and is useful if you want to "undo" a commit but keep your changes for editing or recommitting. For eg :- `git reset 9a9add8`
+
+- **Git Reset --soft** : `git reset --soft <commit>` moves HEAD to the specified commit, but keeps all your changes staged (in the index). This is useful if you want to combine several commits into one, or just want to rewrite history but keep your work ready to commit. Eg :- `git reset --soft 9a9add8`
+
+- **Git Reset --hard** : `git reset --hard <commit>` moves HEAD to the specified commit, and makes both the staging area and your working directory match that commit. The commits after it are removed from the branch, and any uncommitted changes in tracked files are lost for good. If you reset by mistake, git reflog can still find the removed commits. For eg :- `git reset --hard 9a9add8`
+
+After running Git Reset, review your changes to make sure everything is as expected. Use Git Reset with caution, as it can rewrite your commit history. Make sure to communicate with your team before making changes to the remote repository. Git reset is only used for commits in local repo.
+
+| Mode            | Command                     | Commit History (HEAD) | Staging Area       | Working Directory | Best Used For                                                   |
+| --------------- | --------------------------- | --------------------- | ------------------ | ----------------- | --------------------------------------------------------------- |
+| Soft            | `git reset --soft <commit>` | Moves back            | Preserved (Staged) | Preserved         | Redoing a commit message or combining recent commits.           |
+| Mixed (Default) | `git reset <commit>`        | Moves back            | Cleared (Unstaged) | Preserved         | Undoing commits while keeping code changes to edit or split up. |
+| Hard            | `git reset --hard <commit>` | Moves back            | Cleared            | Discarded         | Completely erasing local commits and uncommitted edits.         |
+
+**Common Scenarios** :
+
+- _Unstage a file without losing edits_ : Run `git reset HEAD <file>` (or `git reset` to unstage everything) to remove files from the staging area while keeping your changes intact in the working directory.
+- _Undo the last commit, keep changes staged_ : Run `git reset --soft HEAD~1` so you can immediately fix a mistake or recommit.
+- _Undo the last commit, keep changes unstaged_ : Run `git reset HEAD~1` to rewind the commit and unstage the files, leaving the edits in your local files.
+- _Completely discard the last commit and all local changes_ : Run `git reset --hard HEAD~1` to wipe the commit and revert your files to the exact state of the previous commit. (Warning: Uncommitted work deleted this way cannot be recovered via Git.)
+- _Reset to a specific commit hash_ : Find the hash using `git log --oneline`, then run `git reset --hard <commit-hash>` to rewind your branch to that exact point.
+
+**Important Caveats & Recovery** :
+
+- _Avoid on shared branches_ : Never use `git reset` on commits you have already pushed to a shared remote branch (main, develop), because rewriting public history causes conflicts for teammates. Use `git revert <commit>` instead to safely undo pushed changes with a new commit.
+- _Recovering from an accidental reset_ : If you delete a commit with `git reset --hard`, run `git reflog` to find the previous commit hash, then run `git reset --hard <hash>`to restore your branch.
+
+2. _**git revert**_ : git revert undoes changes by creating a brand-new commit that reverses the edits of an earlier commit, leaving your existing project history completely intact. Because it does not rewrite history, it is the safest way to undo changes that have already been pushed to a shared remote repository.
+
+- _Basic Workflow_ :
+
+1. Find the commit hash. Run `git log --oneline` to view your recent commits and copy the short hash (e.g., a1b2c3d) of the commit you want to undo.
+2. Run the revert command. Execute `git revert <commit-hash>`. To undo the most recent commit, run `git revert HEAD`.
+3. Confirm the commit message. Git will open your default text editor with a pre-filled commit message (e.g., Revert "Add broken feature"). Save and close the editor to finalize the revert.
+4. Push the changes. Run `git push` normally without needing --force.
+
+- Difference between git revert and git reset :-
+
+| Feature                   | git revert                                          | git reset                                                                |
+| ------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| How it works              | Adds a new "inverse" commit on top of the branch.   | Moves HEAD and the branch pointer back to a target commit.               |
+| Commit History            | Preserved intact (safe and auditable).              | Rewritten (commits after the target are removed).                        |
+| Safe for shared branches? | Yes. Anyone can pull the new commit normally.       | No. Requires a force-push (--force), which breaks history for teammates. |
+| Targeted usage            | Can undo a specific commit anywhere in the history. | Undoes everything back to a specific point.                              |
+
+3. _**git amend**_ : Git Amend is a command that allows you to modify the most recent commit. You can use it to fix typos, add or remove files, or change the commit message. Use Git Amend when you need to make small changes to your last commit. It's perfect for fixing mistakes, adding forgotten files, or updating the commit message.
+
+- _Fix Last Commit Message_ : To change the last commit message, follow these steps :-
+  - Open your terminal and navigate to your repository.
+  - Type `git commit --amend -m "New message"` to change the commit message.
+  - Press Enter to save the changes.
+
+- _Add Files to Last Commit_ : To add files to the last commit, follow these steps :-
+  - Open your terminal and navigate to your repository.
+  - Type `git add <file>` to add the file to the staging area.
+  - Type `git commit --amend` to add the file to the last commit.
+  - Press Enter to save the changes.
+
+- _Remove Files from Last Commit_ : To remove files from the last commit, follow these steps :-
+  - Open your terminal and navigate to your repository.
+  - Type `git reset HEAD^ -- <file>` to remove the file from the staging area.
+  - Type `git commit --amend` to remove the file from the last commit.
+  - Press Enter to save the changes.
+
+> Messing with the commit history of a repository can be dangerous. It is usually ok to make these kinds of changes to your own local repository.However, you should avoid making changes that rewrite history to remote repositories, especially if others are working with them.
+
+4. _**git rebase**_ : Rebasing moves or combines a sequence of commits to a new base commit. It is often used to keep a clean, linear project history. Rebasing can make your commit history easier to read by avoiding unnecessary merge commits.
+
+Instead of joining two branches together with a merge commit (like git merge), rebasing takes your branch's commits and replays them one by one on top of another branch.
+
+- **When to Use Git Rebase** : Use Git Rebase to -
+  - Keep a clean, linear project history
+  - Avoid unnecessary merge commits
+  - Combine multiple commits into one
+  - Edit or reorder commits
+
+- _Basic Rebase_ : To move your current branch on top of another branch (e.g., update your feature branch with latest main). This reapplies your feature branch changes on top of the latest main branch.
+
+---
