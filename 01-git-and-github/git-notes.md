@@ -235,7 +235,7 @@ Instead of joining two branches together with a merge commit (like git merge), r
 
 ---
 
-#### Remote Repository
+### Remote Repository
 
 A remote repository is a version of your project hosted over a network (usually on a service like GitHub, GitLab, Bitbucket, or Azure Repos) so you can back up code, collaborate, and sync changes across machines. In Git, the default nickname for your primary remote is usually origin.
 
@@ -286,3 +286,40 @@ A remote repository is a version of your project hosted over a network (usually 
 | Working files   | Left completely untouched               | Updated automatically                         |
 | Merge conflicts | Never causes immediate conflicts        | Can trigger conflicts right away              |
 | Best used for   | Reviewing changes safely before merging | Quickly syncing when you are ready to update  |
+
+3. _**git diff**_ : The git diff command displays line-by-line changes between different states in a Git repository, such as your working directory, staging area, commits, and branches.
+
+- **Common Commands** :
+  - _Unstaged changes_ : Run `git diff` to see modifications in your working directory that have not been added to the staging area yet.
+  - _Staged changes_ : Run `git diff --staged` (or `git diff --cached`) to preview changes added with git add that will go into your next commit.
+  - _All uncommitted changes_ : Run `git diff HEAD` to compare both staged and unstaged changes against your last commit.
+  - _Specific file_ : Run `git diff <file-path>` to isolate changes in a single file or directory.
+  - _Between commits_ : Run `git diff <commit1> <commit2>` (or `git diff HEAD~1 HEAD`) to inspect changes between two points in history.
+  - _Between branches_ : Run `git diff <branch1>..<branch2>` to compare the tips of two branches, or use three dots (<branch1>...<branch2>) to see changes made since they diverged.
+
+#### Pull Requests in Github
+
+A pull request (PR) is a proposal in a Git-based workflow to review, discuss, and merge code changes from one branch (or fork) into a target branch—typically main.
+
+A pull request can be considered as a request to merge changes from one branch into another branch in a Git repository. Typically, pull requests are used in collaborative workflows where multiple developers work on different features or fixes in separate branches. A pull request allows the team to review and discuss the proposed changes before they are merged into the main branch.
+
+Pull requests offer several benefits :
+
+- _Code Review_ : They provide peer reviews, allowing team members to review code, suggest improvements, and catch bugs before code is merged.
+- _Collaboration_ : Pull requests provide a space for discussion, where developers can give feedback, discuss design choices, and agree on changes.
+- _Ensuring Code Quality_ : Automated tests and CI/CD pipelines can be integrated with pull requests to ensure that only passing code is merged.
+- _Tracking Changes_ : Pull requests provide a history of changes, making it easy to track why and when certain changes were made.
+
+**How the workflow operates** :
+
+1. _Branch or fork_ : Create a feature/fix branch locally (or fork the repo first if you don't have direct write access).
+2. _Commit and push_ : Make your changes, commit them, and push the branch to your remote.
+3. _Open the PR_ : Pick the source (head) and target (base) branches, add a clear title and summary, and optionally mark it as a draft while work is still in progress.
+4. _Review and iterate_ : Teammates or maintainers inspect the diff, run automated checks, leave comments, and you push follow-up commits to address feedback.
+5. _Merge (or revert later)_ : Once approved and conflict-free, the PR is merged into the target branch. If something breaks afterward, teams often open a revert PR to undo it cleanly.
+
+**Collaborative development models** : The way you use pull requests depends on the type of development model you use in your project. You can use the fork and pull model or the shared repository model.
+
+- _**Fork and pull model**_ : In the fork and pull model, anyone can fork an existing ("upstream") repository if they have read access and the owner of the upstream repository allows it. Be aware that a fork and its upstream share the same Git data. This means that all content uploaded to a fork is accessible from the upstream and all other forks of that upstream.
+  - You do not need permission from the upstream repository to push to a fork you created. You can optionally allow anyone with push access to the upstream repository to make changes to your pull request branch. This model is popular with open-source projects because it reduces friction for new contributors and lets people work independently without upfront coordination.
+- _**Shared repository model**_ : In the shared repository model, collaborators have push access to a single shared repository and create topic branches when they need to make changes. Pull requests are useful in this model because they start code review and general discussion about a set of changes before the changes are merged into the main development branch. This model is more common with small teams and organizations collaborating on private projects.
