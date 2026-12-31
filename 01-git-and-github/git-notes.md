@@ -251,3 +251,39 @@ A remote repository is a version of your project hosted over a network (usually 
   - _Download without merging_ : `git fetch origin` grabs remote commits and branch updates.
   - _Download and merge_ : `git pull origin <branch>` fetches and integrates changes into your current branch.
   - _Upload changes_ : `git push origin <branch>` sends your local commits to the remote.
+
+1. **git fetch** : `git fetch` downloads new commits, files, and branches from a remote repository into your local repository without modifying your current working files or local branches. It acts as a safe way to check what others have pushed before integrating their work into your code.
+
+- **Common Commands** :
+  - Fetch from default remote (origin): `git fetch`
+  - Fetch a specific branch : `git fetch origin <branch-name>`
+  - Fetch from all configured remotes : `git fetch --`all
+  - Clean up deleted remote branches : `git fetch --prune` (removes local references to remote branches that no longer exist)
+
+- **Typical Workflow** :
+
+1. Download updates : Run `git fetch origin` to update your remote-tracking branches (e.g., origin/main).
+2. Inspect changes : Compare your local branch with the fetched updates using `git log origin/main` or `git diff main origin/main`
+3. Integrate changes : Once you are ready to apply the updates, run `git merge origin/main` (or `git rebase origin/main`)
+
+4. **git pull** : `git pull` downloads changes from a remote repository and immediately integrates them into your current local branch. Under the hood, it runs two separate commands in sequence : `git fetch` followed by `git merge`
+
+- **Common Usage** :
+  - _Update current branch_ : Run `git pull` with no arguments to pull updates from your branch's configured upstream remote.
+  - _Pull from a specific branch_ : Run `git pull origin main` to fetch and merge changes from the main branch on the origin remote.
+  - _Maintain a linear history_ : Run `git pull --rebase` to place your local commits on top of the incoming remote commits instead of creating a merge commit.
+  - _Only allow clean updates_ : Run `git pull --ff-only` to update your branch only if it can fast-forward without creating a merge commit.
+
+- **Key Behavior & Safety** :
+  - _Uncommitted changes_ : Commit or stash your local changes before pulling; otherwise, Git may abort the merge to protect your work.
+  - _Merge conflicts_ : If remote changes overlap with your local edits, Git pauses the pull so you can manually resolve the conflicts. You can cancel an in-progress conflict using git merge --abort (or git rebase --abort if rebasing).
+  - _Safer alternative_ : Use git fetch when you want to download and inspect remote changes first without altering your working files.
+
+**Difference between git fetch and git pull**
+
+| Feature         | git fetch                               | git pull                                      |
+| --------------- | --------------------------------------- | --------------------------------------------- |
+| What it does    | Downloads remote changes only           | Downloads and immediately merges/rebases them |
+| Working files   | Left completely untouched               | Updated automatically                         |
+| Merge conflicts | Never causes immediate conflicts        | Can trigger conflicts right away              |
+| Best used for   | Reviewing changes safely before merging | Quickly syncing when you are ready to update  |
