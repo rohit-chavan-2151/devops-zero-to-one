@@ -252,7 +252,7 @@ A remote repository is a version of your project hosted over a network (usually 
   - _Download and merge_ : `git pull origin <branch>` fetches and integrates changes into your current branch.
   - _Upload changes_ : `git push origin <branch>` sends your local commits to the remote.
 
-1. **git fetch** : `git fetch` downloads new commits, files, and branches from a remote repository into your local repository without modifying your current working files or local branches. It acts as a safe way to check what others have pushed before integrating their work into your code.
+1. _**git fetch**_ : `git fetch` downloads new commits, files, and branches from a remote repository into your local repository without modifying your current working files or local branches. It acts as a safe way to check what others have pushed before integrating their work into your code.
 
 - **Common Commands** :
   - Fetch from default remote (origin): `git fetch`
@@ -261,12 +261,11 @@ A remote repository is a version of your project hosted over a network (usually 
   - Clean up deleted remote branches : `git fetch --prune` (removes local references to remote branches that no longer exist)
 
 - **Typical Workflow** :
+  - Download updates : Run `git fetch origin` to update your remote-tracking branches (e.g., origin/main).
+  - Inspect changes : Compare your local branch with the fetched updates using `git log origin/main` or `git diff main origin/main`
+  - Integrate changes : Once you are ready to apply the updates, run `git merge origin/main` (or `git rebase origin/main`)
 
-1. Download updates : Run `git fetch origin` to update your remote-tracking branches (e.g., origin/main).
-2. Inspect changes : Compare your local branch with the fetched updates using `git log origin/main` or `git diff main origin/main`
-3. Integrate changes : Once you are ready to apply the updates, run `git merge origin/main` (or `git rebase origin/main`)
-
-4. **git pull** : `git pull` downloads changes from a remote repository and immediately integrates them into your current local branch. Under the hood, it runs two separate commands in sequence : `git fetch` followed by `git merge`
+2. _**git pull**_ : `git pull` downloads changes from a remote repository and immediately integrates them into your current local branch. Under the hood, it runs two separate commands in sequence : `git fetch` followed by `git merge`
 
 - **Common Usage** :
   - _Update current branch_ : Run `git pull` with no arguments to pull updates from your branch's configured upstream remote.
