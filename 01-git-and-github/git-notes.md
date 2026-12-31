@@ -207,4 +207,47 @@ Instead of joining two branches together with a merge commit (like git merge), r
 
 - _Basic Rebase_ : To move your current branch on top of another branch (e.g., update your feature branch with latest main). This reapplies your feature branch changes on top of the latest main branch.
 
+5. _**git restore**_ : git restore discards uncommitted changes in your working directory or unstages files from the staging area without altering your commit history. It puts a file back the way it was in the last commit, throwing away your uncommitted changes to it. With `--staged` it only unstages the file: your changes stay in the file, but are no longer in the staging area.
+
+**Important Caveats** :
+
+- _Permanent data loss_ : Discarding working tree changes with `git restore <file>` permanently deletes uncommitted edits. Use `git stash` if you might need those changes later.
+- _Untracked files_ : `git restore` only affects files Git is already tracking; to delete newly created untracked files, use `git clean`
+
+**Comparison between git restore and git revert**
+
+| Feature           | git restore                                    | git revert                                               |
+| ----------------- | ---------------------------------------------- | -------------------------------------------------------- |
+| Target            | Uncommitted files (working tree or index)      | Committed history (specific commit hashes)               |
+| Effect on History | None; does not touch commits                   | Adds a new commit that reverses old changes              |
+| Data Loss Risk    | High (permanently deletes unsaved local edits) | Safe (preserves all previous commits in history)         |
+| Best Used When    | Fixing local mistakes before committing        | Safely undoing changes already pushed to a shared branch |
+
+- _USE CASE for git restore (For Uncommitted Work)_ : Use git restore when you want to throw away local edits or unstage files before making a commit.
+  - _Discard local edits in a file_ : `git restore <file>` overwrites your working directory file with the version from the staging area (or last commit).
+  - _Unstage a file_ : `git restore --staged <file>` removes the file from your staging area while keeping your local edits intact.
+  - _Pull a file from an older commit_ : `git restore --source=<commit-hash> <file>` replaces your local file with how it looked at that specific commit.
+
+- _USE CASE for git revert (For Committed History)_ : Use git revert when a bad change is already recorded in your commit history - especially if it has already been pushed to a remote repository where others can see it.
+  - _Undo a specific commit_ : `git revert <commit-hash>` calculates the exact opposite of that commit and opens your editor to create a new commit undoing it.
+  - _Undo the latest commit_ : `git revert HEAD` reverses your most recent commit without erasing it from the log.
+  - _Stage the reversal without committing_ : `git revert --no-commit <commit-hash>` applies the inverse changes to your working tree and staging area so you can inspect or tweak them first.
+
 ---
+
+#### Remote Repository
+
+A remote repository is a version of your project hosted over a network (usually on a service like GitHub, GitLab, Bitbucket, or Azure Repos) so you can back up code, collaborate, and sync changes across machines. In Git, the default nickname for your primary remote is usually origin.
+
+- Git remote is a reference to a repository hosted externally on platforms like GitHub, GitLab, or your own server. It acts as a link between your local repository and a remote repository, allowing you to :-
+  - Push your local changes to the remote repository.
+  - Pull updates from the remote repository to your local one.
+  - Helps developers to work on the same project and stay in sync with each other.
+
+- **Common workflows** :
+  - _Start from a remote_ : `git clone <url>` downloads the repo and automatically sets up origin.
+  - _Connect an existing local repo_ : `git remote add origin <url>` links your local folder to a remote.
+  - _Check connections_ : `git remote -v` lists remote names and their fetch/push URLs.
+  - _Download without merging_ : `git fetch origin` grabs remote commits and branch updates.
+  - _Download and merge_ : `git pull origin <branch>` fetches and integrates changes into your current branch.
+  - _Upload changes_ : `git push origin <branch>` sends your local commits to the remote.
